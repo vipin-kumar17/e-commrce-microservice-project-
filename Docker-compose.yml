@@ -1,0 +1,65 @@
+version: "2.2"
+
+services:
+  user_service:
+    build: ./services/user-service
+    container_name: user_service
+    ports:
+      - "5001:5001"
+    env_file:
+      - ./services/user-service/.env
+
+  auth_service:
+    build: ./services/auth-service
+    container_name: auth_service
+    ports:
+      - "5002:5002"
+    env_file:
+      - ./services/auth-service/.env
+
+  product_service:
+    build: ./services/product-service
+    container_name: product_service
+    ports:
+      - "5003:5003"
+    env_file:
+      - ./services/product-service/.env
+
+  order_service:
+    build: ./services/order-service
+    container_name: order_service
+    ports:
+      - "5004:5004"
+    env_file:
+      - ./services/order-service/.env
+
+  payment_service:
+    build: ./services/payment-service
+    container_name: payment_service
+    ports:
+      - "5005:5005"
+    env_file:
+      - ./services/payment-service/.env
+
+  message_broker:
+    build: ./services/message-brokker
+    container_name: message_broker
+    env_file:
+      - ./services/message-brokker/.env
+    depends_on:
+      - order_service
+      - payment_service
+
+  nginx:
+    image: nginx:latest
+    container_name: api_gateway
+    ports:
+      - "80:80"
+    volumes:
+      - ./services/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - user_service
+      - auth_service
+      - product_service
+      - order_service
+      - payment_service
